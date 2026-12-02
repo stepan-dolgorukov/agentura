@@ -29,3 +29,7 @@ nix profile add ./agentura#grok
 nix profile add ./agentura#antigravity
 nix profile add ./agentura#codex
 ```
+
+Each agent also gets the MCP servers, skills and plugins listed in
+[plugins-installation.md](./plugins-installation.md). They are installed on the first
+launch; the manifest lives in [plugins.nix](./plugins.nix).

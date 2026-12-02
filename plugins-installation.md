@@ -35,3 +35,37 @@
 | [STORM](https://github.com/stanford-oval/storm) (★~32k) | standalone | Генерация длинных обзоров с цитатами. Проект подзаброшен (последний push — 2025) — для продакшена осторожно. |
 
 Коммерческие **Consensus, Elicit, Scite** дают хороший поиск литературы и местами MCP/коннекторы, но закрыты и платны: для черновика обзора — норм, для воспроизводимости — нет.
+
+## Автоматическая установка
+
+Общий манифест — [`plugins.nix`](./plugins.nix). Каждый агент импортирует его и при первом запуске сам ставит MCP-серверы, плагин `agentura-research` и скиллы. Повторные запуски ничего не переустанавливают: у Grok, Antigravity и Codex для этого есть stamp-файлы с хэшем конфигурации.
+
+| Агент | Как ставится | Где хранится |
+|---|---|---|
+| Claude | флаги `--mcp-config` и `--plugin-dir` при каждом запуске, домашний конфиг не меняется | `~/.claude.json` не трогается |
+| Grok | `grok mcp add` и `grok plugin install` | `~/.grok/config.toml`, `~/.grok/installed-plugins` |
+| Antigravity | `agy mcp add` и `agy plugin install` | `~/.gemini/config/mcp_config.json`, `~/.gemini/config/plugins` |
+| Codex | `codex mcp add`, marketplace и `codex plugin add` | `~/.codex/config.toml`, плагины в `~/.codex` |
+
+Что именно устанавливается:
+
+- **MCP:** Serena (контекст `claude-code`, `grok`, `codex` или `ide-assistant`), Semgrep MCP, Zotero (`ZOTERO_LOCAL=true`), arXiv, Context7, DeepWiki и OpenAlex.
+- **Скиллы:** официальные Anthropic `docx`, `pdf`, `xlsx`, `doc-coauthoring` (зафиксированный коммит `anthropics/skills`) плюс собственные `agentura-research`, `agentura-prose`, `agentura-code`.
+- **CLI:** `ast-grep`, `vale`, `typst`, `pandoc`, обёртки `agentura-semgrep` и `agentura-markitdown`.
+
+Python-серверы (Serena, Zotero, arXiv, Semgrep, MarkItDown) запускаются через `uvx` с зафиксированными версиями. Пакеты скачиваются в `~/.cache/agentura/uv` при первом обращении, поэтому первый запуск требует сети; во всех обёртках выставлен `MCP_TIMEOUT=300000`, чтобы скачивание не обрывало подключение. Semgrep и MarkItDown намеренно не собираются из nixpkgs: `semgrep-core` падает на `patchelf` в закреплённом nixpkgs, а `markitdown` тянет слишком большой closure.
+
+### Что не устанавливается автоматически
+
+- **LanguageTool** — отдельный сервер, в том числе для русского; поднимается самостоятельно.
+- **PaperQA2** и **STORM** — standalone-инструменты, а не MCP-серверы.
+- **Consensus, Elicit, Scite** — закрытые коммерческие сервисы.
+- **doi-mcp**, **typst-mcp**, **mcp-language-server** — нет поддерживаемой упаковки в nixpkgs/PyPI; при необходимости ставятся вручную.
+- **Anthropic code-review** из `claude-plugins-official` и **Semgrep Guardian** — не входят в набор; установлен только Semgrep MCP.
+- **CodeQL** — тяжёлый анализ для CI, а не для интерактивного цикла.
+
+### Ограничения
+
+- OpenAlex требует OAuth при первом обращении. Для Codex запись в `config.toml` создаётся без запуска входа в браузере; авторизация выполняется позже командой `codex mcp login agentura-openalex`.
+- Zotero MCP работает с локальной библиотекой Zotero (нужен Better BibTeX); без запущенного Zotero сервер вернёт пустой результат.
+- Установщики меняют только свои ключи `agentura-*` и не перезаписывают privacy-настройки агентов.
