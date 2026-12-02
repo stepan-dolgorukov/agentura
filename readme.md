@@ -19,12 +19,13 @@ Two ways to install agents:
 
 - devShell
 ```sh
-nix develop ./agentura # to create shell with claude, grok, agy agents
-nix develop ./agentura#$agent # agent ∈ {claude, grok, antigravity}
+nix develop ./agentura # to create shell with claude, grok, agy, codex agents
+nix develop ./agentura#$agent # agent ∈ {claude, grok, antigravity, codex}
 ```
 - nix profile
 ```sh
 nix profile add ./agentura#claude
 nix profile add ./agentura#grok
 nix profile add ./agentura#antigravity
+nix profile add ./agentura#codex
 ```
