@@ -19,6 +19,7 @@
       ) {
         antigravity = ./antigravity.nix;
         claude = ./claude.nix;
+        codex = ./codex.nix;
         grok = ./grok.nix;
       };
       shell = names: pkgs.mkShellNoCC {
@@ -31,10 +32,12 @@
         default = shell [
           "antigravity"
           "claude"
+          "codex"
           "grok"
         ];
         antigravity = shell [ "antigravity" ];
         claude = shell [ "claude" ];
+        codex = shell [ "codex" ];
         grok = shell [ "grok" ];
       };
     };

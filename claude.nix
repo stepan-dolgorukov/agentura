@@ -1,4 +1,6 @@
 {
+  lib,
+  pkgs,
   symlinkJoin,
   makeShellWrapper,
   ponytail,
@@ -11,6 +13,9 @@ let
   binary = "claude.zst";
   checksum = "ea049d5d46d5e6deaaadef9549f45879917d39a196d912c99bd3981a0cfdc7d8";
 
+  plugins = import ./plugins.nix { inherit pkgs; };
+  mcp = plugins.forContext "claude-code";
+
   package = claude-code.override {
     manifest = {
       inherit version;
@@ -18,7 +23,7 @@ let
     };
   };
 
-  # flagSettings: перекрывают user/project/local, но не managed policy.
+  # flagSettings: override user/project/local, but not managed policy.
   settings = writeText "claude-settings.json" (builtins.toJSON {
     theme = "auto";
     autoMemoryEnabled = false;
@@ -46,8 +51,11 @@ symlinkJoin {
       --set CLAUDE_CODE_DISABLE_MEMORY_PERIODIC_RESYNC 1 \
       --set DISABLE_GROWTHBOOK 1 \
       --set DISABLE_INSTALLATION_CHECKS 1 \
+      --set MCP_TIMEOUT 300000 \
       --add-flags "--settings ${settings}" \
       --add-flags "--plugin-dir ${ponytail}" \
-      --prefix PATH : ${nodejs}/bin
+      --add-flags "--plugin-dir ${plugins.pluginDir}" \
+      --add-flags "--mcp-config ${mcp.claudeConfig}" \
+      --prefix PATH : ${lib.makeBinPath (plugins.packages ++ [ nodejs ])}
   '';
 }
