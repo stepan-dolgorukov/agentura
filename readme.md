@@ -1,4 +1,4 @@
-# Agentura
+# Agentura &mdash; use agents more confidentially
 
 # Installation
 
@@ -11,16 +11,17 @@ echo 'experimental-features = nix-command flakes' >~/.config/nix/nix.conf && \
 . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 ```
 
+As a next step you need to clone Git repo that contains harness installation definitions:
 ```sh
 git clone git@github.com:stepan-dolgorukov/agentura.git
 ```
 
-Two ways to install agents:
+Finally, you need to get access to harness. There're two ways to install harness:
 
 - devShell
 ```sh
-nix develop ./agentura # to create shell with claude, grok, agy agents
-nix develop ./agentura#$agent # agent ∈ {claude, grok, antigravity}
+nix develop ./agentura # to create shell with claude, grok, agy harnesses
+nix develop ./agentura#$harness # harness ∈ {claude, grok, antigravity}
 ```
 - nix profile
 ```sh
